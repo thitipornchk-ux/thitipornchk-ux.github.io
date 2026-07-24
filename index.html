@@ -3,28 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>แฟ้มสะสมผลงาน (Portfolio) - สมัครงาน / ฝึกงาน</title>
-    <!-- Tailwind CSS (CDN) -->
+    <title>Portfolio นักศึกษา ปวช - สายไฟฟ้า</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Kanit -->
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Kanit', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif'],
                     },
                     colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
+                        'brand': {
+                            'dark': '#2C2420',
+                            'neutral': '#8E8E8E',
+                            'cream': '#FAFAF8',
+                            'silver': '#E5E5E5',
                         }
                     }
                 }
@@ -32,251 +29,885 @@
         }
     </script>
     <style>
-        body { font-family: 'Kanit', sans-serif; }
+        body { font-family: 'Inter', sans-serif; background: #FAFAF8; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FAFAF8; }
+        ::-webkit-scrollbar-thumb { background: #E5E5E5; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8E8E8E; }
+
+        /* Smooth transitions */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Skill bar animation */
+        .skill-bar-fill { transition: width 0.8s ease-in-out; }
+
+        /* Print styles */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .print-section { page-break-inside: avoid; }
+        }
+
+        /* Toast notification */
+        .toast {
+            animation: slideUp 0.3s ease-out, fadeOut 0.3s ease-in 2.7s;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Profile card shadow */
+        .profile-shadow {
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        /* Input focus ring */
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(44, 36, 32, 0.15);
+        }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-20">
+<body class="min-h-screen bg-brand-cream">
 
-    <!-- Header / Navbar -->
-    <header class="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex justify-between items-center">
-        <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-brand-600 animate-pulse"></span>
-            <span class="font-bold text-lg text-brand-600 dark:text-brand-500 tracking-wide">PORTFOLIO</span>
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2"></div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 h-14 bg-white/95 backdrop-blur-md border-b border-brand-silver/50 z-40 no-print">
+        <div class="max-w-lg mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-dark flex items-center justify-center">
+                    <i data-lucide="zap" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="font-playfair text-lg font-semibold text-brand-dark">Portfolio</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Mode Toggle -->
+                <button id="modeToggleBtn" onclick="toggleMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-dark text-white text-xs font-medium transition-all hover:scale-105 active:scale-95">
+                    <i data-lucide="eye" class="w-3.5 h-3.5" id="modeIcon"></i>
+                    <span id="modeText">ดูโปรไฟล์</span>
+                </button>
+                <!-- Print Button (only in view mode) -->
+                <button id="printBtn" onclick="printProfile()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-800 text-white text-xs font-medium transition-all hover:scale-105 active:scale-95">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>พิมพ์</span>
+                </button>
+            </div>
         </div>
-        <button id="themeToggle" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 focus:outline-none">
-            <i class="fa-solid fa-moon dark:hidden"></i>
-            <i class="fa-solid fa-sun hidden dark:inline"></i>
-        </button>
-    </header>
+    </nav>
 
-    <main class="max-w-md md:max-w-xl mx-auto px-4 py-6 space-y-6">
+    <!-- Main Content -->
+    <main class="pt-14 pb-24 max-w-lg mx-auto px-4">
 
-        <!-- Hero Section / Profile Header -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/50 text-center relative overflow-hidden">
-            <div class="absolute -top-10 -right-10 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl"></div>
-            
-            <div class="relative z-10">
-                <!-- รูปโปรไฟล์ -->
-                <div class="relative w-28 h-28 mx-auto mb-4">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300" alt="รูปโปรไฟล์" class="w-full h-full object-cover rounded-full ring-4 ring-brand-500/20 shadow-md">
-                    <span class="absolute bottom-1 right-1 bg-emerald-500 text-white text-xs px-2 py-0.5 rounded-full border-2 border-white dark:border-slate-800 font-medium">พร้อมเริ่มงาน</span>
+        <!-- ============ EDIT MODE ============ -->
+        <div id="editMode" class="fade-in space-y-6 mt-6">
+
+            <!-- Section: รูปโปรไฟล์ -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50 profile-shadow">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="camera" class="w-5 h-5 text-brand-dark"></i>
+                    <h2 class="text-base font-semibold text-brand-dark">รูปโปรไฟล์</h2>
                 </div>
-
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">นายสมชาย ดีมาก</h1>
-                <p class="text-brand-600 dark:text-brand-400 font-medium mt-1">นักศึกษาระดับ ปวช.3 สาขาช่างไฟฟ้ากำลัง</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">วิทยาลัยเทคโนโลยีการอาชีพตัวอย่าง</p>
-
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-4 leading-relaxed bg-slate-50 dark:bg-slate-700/40 p-3 rounded-2xl text-left">
-                    <i class="fa-solid fa-quote-left text-brand-500/40 mr-1"></i>
-                    มีความมุ่งมั่น นอบน้อม และพร้อมเรียนรู้เทคโนโลยีใหม่ๆ มีทักษะด้านงานติดตั้งระบบไฟฟ้า และซ่อมบำรุงเบื้องต้น ต้องการโอกาสในการทำงานเพื่อพัฒนาศักยภาพอย่างจริงจังครับ
-                </p>
-
-                <!-- ปุ่มดาวน์โหลด / ติดต่อ -->
-                <div class="flex gap-3 mt-5">
-                    <a href="#contact" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium text-sm transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i> ติดต่อฉัน
-                    </a>
-                    <a href="#" onclick="alert('ดาวน์โหลดไฟล์ Resume PDF')" class="py-2.5 px-4 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-arrow-down"></i> Resume
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ข้อมูลติดต่อด่วน -->
-        <section class="grid grid-cols-2 gap-3">
-            <a href="tel:0812345678" class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex items-center gap-3 hover:border-brand-500/50 transition">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
-                    <i class="fa-solid fa-phone"></i>
-                </div>
-                <div class="overflow-hidden">
-                    <p class="text-xs text-slate-400">เบอร์โทรศัพท์</p>
-                    <p class="text-xs font-semibold truncate text-slate-800 dark:text-slate-200">081-234-5678</p>
-                </div>
-            </a>
-            <a href="mailto:somchai@email.com" class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/50 flex items-center gap-3 hover:border-brand-500/50 transition">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0">
-                    <i class="fa-solid fa-envelope"></i>
-                </div>
-                <div class="overflow-hidden">
-                    <p class="text-xs text-slate-400">อีเมล</p>
-                    <p class="text-xs font-semibold truncate text-slate-800 dark:text-slate-200">somchai@email.com</p>
-                </div>
-            </a>
-        </section>
-
-        <!-- ทักษะ / ความสามารถ (Skills) -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/50 space-y-4">
-            <h2 class="text-base font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <i class="fa-solid fa-screwdriver-wrench text-brand-500"></i> ทักษะและความสามารถ
-            </h2>
-
-            <!-- Hard Skills -->
-            <div class="space-y-3">
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">ทักษะวิชาชีพ (Hard Skills)</p>
-                
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-700 dark:text-slate-300">การเดินสายไฟฟ้าในอาคาร</span>
-                        <span class="text-brand-600 font-semibold">90%</span>
-                    </div>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                        <div class="bg-brand-500 h-full rounded-full" style="width: 90%"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-700 dark:text-slate-300">อ่านแบบและเขียนแบบไฟฟ้าเบื้องต้น</span>
-                        <span class="text-brand-600 font-semibold">80%</span>
-                    </div>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                        <div class="bg-brand-500 h-full rounded-full" style="width: 80%"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-700 dark:text-slate-300">การตรวจเช็กและซ่อมบำรุงเครื่องใช้ไฟฟ้า</span>
-                        <span class="text-brand-600 font-semibold">75%</span>
-                    </div>
-                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                        <div class="bg-brand-500 h-full rounded-full" style="width: 75%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <hr class="border-slate-100 dark:border-slate-700">
-
-            <!-- Soft Skills Tags -->
-            <div>
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">ทักษะทางสังคม (Soft Skills)</p>
-                <div class="flex flex-wrap gap-1.5">
-                    <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium">ตรงต่อเวลา</span>
-                    <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium">ทำงานเป็นทีม</span>
-                    <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium">มนุษยสัมพันธ์ดี</span>
-                    <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium">พร้อมเรียนรู้งานใหม่</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ประวัติการศึกษา / ฝึกงาน (Timeline) -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/50 space-y-4">
-            <h2 class="text-base font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <i class="fa-solid fa-graduation-cap text-brand-500"></i> ประวัติการศึกษา & ฝึกงาน
-            </h2>
-
-            <div class="relative border-l-2 border-slate-100 dark:border-slate-700 ml-2 pl-4 space-y-5">
-                <!-- Item 1 -->
-                <div class="relative">
-                    <span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand-500 ring-4 ring-white dark:ring-slate-800"></span>
-                    <span class="text-xs text-brand-600 dark:text-brand-400 font-semibold">2565 - ปัจจุบัน</span>
-                    <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">ประกาศนียบัตรวิชาชีพ (ปวช.) สาขาช่างไฟฟ้า</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">วิทยาลัยเทคโนโลยีการอาชีพตัวอย่าง | เกรดเฉลี่ยสะสม: 3.45</p>
-                </div>
-
-                <!-- Item 2 -->
-                <div class="relative">
-                    <span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-white dark:ring-slate-800"></span>
-                    <span class="text-xs text-slate-400">ต.ค. 2566 - ธ.ค. 2566</span>
-                    <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">นักศึกษาฝึกงาน - แผนกซ่อมบำรุง</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">บริษัท เอสซีจี การไฟฟ้า จำกัด</p>
-                    <ul class="text-xs text-slate-600 dark:text-slate-300 list-disc list-inside mt-1.5 space-y-1">
-                        <li>ช่วยผู้ควบคุมงานในการตรวจเช็กระบบตู้คอนโทรลประจำสัปดาห์</li>
-                        <li>ช่วยติดตั้งระบบไฟส่องสว่างภายในอาคารโรงงาน</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- ผลงานที่ภาคภูมิใจ (Projects & Activities Gallery) -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/50 space-y-4">
-            <div class="flex justify-between items-center">
-                <h2 class="text-base font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                    <i class="fa-solid fa-images text-brand-500"></i> ผลงานและกิจกรรม
-                </h2>
-                <span class="text-xs text-slate-400">3 รายการ</span>
-            </div>
-
-            <div class="space-y-4">
-                <!-- Card 1 -->
-                <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-700">
-                    <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=600" alt="โครงงานสิ่งประดิษฐ์" class="w-full h-36 object-cover">
-                    <div class="p-3.5">
-                        <span class="text-[10px] px-2 py-0.5 bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-300 font-semibold rounded-md">โครงงานสิ่งประดิษฐ์</span>
-                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1">ชุดควบคุมไฟบ้านผ่านสมาร์ตโฟนเบื้องต้น</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ใช้บอร์ด microcontroller ในการควบคุมรีเลย์เพื่อเปิด-ปิดอุปกรณ์ไฟฟ้า ได้รับรางวัลระดับดีเด่นประจำแผนก</p>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-700">
-                    <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&q=80&w=600" alt="กิจกรรมจิตอาสา" class="w-full h-36 object-cover">
-                    <div class="p-3.5">
-                        <span class="text-[10px] px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 font-semibold rounded-md">กิจกรรมจิตอาสา</span>
-                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1">โครงการ "พี่ซ่อมน้องใช้" ตรวจซ่อมไฟโรงเรียนน้อง</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ร่วมกับคณะอาจารย์ ลงพื้นที่เปลี่ยนหลอดไฟและปรับปรุงสายไฟให้โรงเรียนประถมศึกษาในชุมชน</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ใบรับรอง / เกียรติบัตร (Certificates) -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/50 space-y-3">
-            <h2 class="text-base font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <i class="fa-solid fa-award text-brand-500"></i> ประกาศนียบัตร & วุฒิบัตร
-            </h2>
-            <div class="space-y-2">
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-certificate text-amber-500 text-lg"></i>
-                        <div>
-                            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">ผ่านการทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ</p>
-                            <p class="text-[10px] text-slate-400">สาขาช่างไฟฟ้าภายในอาคาร ระดับ 1</p>
+                <div class="flex flex-col items-center gap-4">
+                    <div class="relative">
+                        <img id="profilePreview" 
+                             src="https://z-cdn-media.chatglm.cn/files/56c0e8a5-e6c4-4141-9efd-9a3b9729f23a.jpg?auth_key=1884860340-e2785d2d89404c209272947d7811a705-0-7d51ed7804ba4e73a0a2415fd0565327" 
+                             alt="รูปโปรไฟล์" 
+                             class="w-28 h-28 rounded-full object-cover border-4 border-brand-silver/30 shadow-md">
+                        <div class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-brand-dark flex items-center justify-center shadow-md cursor-pointer" onclick="document.getElementById('imageUpload').click()">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5 text-white"></i>
                         </div>
                     </div>
-                    <span class="text-[10px] text-slate-400">2566</span>
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    <p class="text-xs text-brand-neutral text-center">รูปภาพนี้จะถูกใช้เป็นโปรไฟล์สำหรับสมัครงาน</p>
+                    <input type="text" id="imgUrlInput" 
+                           value="https://z-cdn-media.chatglm.cn/files/56c0e8a5-e6c4-4141-9efd-9a3b9729f23a.jpg?auth_key=1884860340-e2785d2d89404c209272947d7811a705-0-7d51ed7804ba4e73a0a2415fd0565327"
+                           class="w-full px-3 py-2 rounded-lg border border-brand-silver/50 bg-brand-cream/50 text-xs text-brand-neutral" 
+                           placeholder="หรือใส่ URL รูปภาพ..."
+                           onchange="updateImageFromUrl()">
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- ข้อมูลติดต่อ / ท้ายหน้า -->
-        <section id="contact" class="bg-brand-600 dark:bg-brand-700 text-white rounded-3xl p-6 shadow-lg space-y-4">
-            <div class="text-center">
-                <h2 class="text-lg font-bold">สนใจร่วมงานหรือสอบถามเพิ่มเติม</h2>
-                <p class="text-xs text-brand-100 mt-1">ยินดีให้ข้อมูลเพิ่มเติมตลอดเวลาครับ</p>
-            </div>
-
-            <div class="space-y-2 text-xs">
-                <div class="flex items-center gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-sm">
-                    <i class="fa-solid fa-location-dot text-base text-brand-200"></i>
-                    <span>123/45 ถนนสุขุมวิท อ.เมือง จ.กรุงเทพฯ 10100</span>
+            <!-- Section: ข้อมูลส่วนตัว -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="user" class="w-5 h-5 text-brand-dark"></i>
+                    <h2 class="text-base font-semibold text-brand-dark">ข้อมูลส่วนตัว</h2>
                 </div>
-                <div class="flex items-center gap-3 bg-white/10 p-3 rounded-xl backdrop-blur-sm">
-                    <i class="fa-solid fa-comment text-base text-brand-200"></i>
-                    <span>Line ID: @somchai_dev</span>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">ชื่อ-นามสกุล *</label>
+                        <input type="text" id="fullName" value="สมชาย ศรีสุข" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark placeholder:text-brand-neutral/50"
+                               placeholder="เช่น สมชาย ศรีสุข">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">ชื่อเล่น</label>
+                        <input type="text" id="nickName" value="โชค" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="เช่น โชค">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-medium text-brand-neutral mb-1 block">อายุ</label>
+                            <input type="number" id="age" value="20" 
+                                   class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                                   placeholder="20">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-brand-neutral mb-1 block">วันเกิด</label>
+                            <input type="date" id="birthDate" value="2004-05-15" 
+                                   class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">ที่อยู่</label>
+                        <input type="text" id="address" value="123 ถ.ราชดำเนิน ต.บ้านเหนือ อ.เมือง จ.ลำปาง 52000" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="ที่อยู่ปัจจุบัน">
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="pt-2 text-center">
-                <p class="text-[10px] text-brand-200">© 2026 Somchai Deemak. All rights reserved.</p>
-            </div>
-        </section>
+            <!-- Section: การศึกษา -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="graduation-cap" class="w-5 h-5 text-brand-dark"></i>
+                    <h2 class="text-base font-semibold text-brand-dark">การศึกษา</h2>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">สถานศึกษา *</label>
+                        <input type="text" id="school" value="วิทยาลัยเทคนิคลำปาง" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="ชื่อวิทยาลัย">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">ระดับการศึกษา *</label>
+                        <select id="educationLevel" class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark">
+                            <option value="ปวช." selected>ประกาศนียบัตรวิชาชีพ (ปวช.)</option>
+                            <option value="ปวส.">ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)</option>
+                            <option value="ป.ตรี">ปริญญาตรี</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">สาขาวิชา *</label>
+                        <input type="text" id="major" value="ไฟฟ้ากำลัง" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="เช่น ไฟฟ้ากำลัง, ไฟฟ้าและอิเล็กทรอนิกส์">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-medium text-brand-neutral mb-1 block">ปีที่เข้าศึกษา</label>
+                            <input type="text" id="yearStart" value="2022" 
+                                   class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-brand-neutral mb-1 block">ปีที่จะสำเร็จ</label>
+                            <input type="text" id="yearEnd" value="2025" 
+                                   class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">เกรดเฉลี่ย (GPAX)</label>
+                        <input type="text" id="gpax" value="3.45" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="เช่น 3.45">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: ทักษะและความสามารถ -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="wrench" class="w-5 h-5 text-brand-dark"></i>
+                        <h2 class="text-base font-semibold text-brand-dark">ทักษะและความสามารถ</h2>
+                    </div>
+                    <button onclick="addSkill()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-dark text-white text-xs font-medium hover:scale-105 active:scale-95 transition-all">
+                        <i data-lucide="plus" class="w-3 h-3"></i>
+                        เพิ่ม
+                    </button>
+                </div>
+                <div id="skillsContainer" class="space-y-3">
+                    <!-- Skills will be populated here -->
+                </div>
+            </section>
+
+            <!-- Section: ประสบการณ์ / โปรเจกต์ -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-5 h-5 text-brand-dark"></i>
+                        <h2 class="text-base font-semibold text-brand-dark">ประสบการณ์ / โปรเจกต์</h2>
+                    </div>
+                    <button onclick="addExperience()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-dark text-white text-xs font-medium hover:scale-105 active:scale-95 transition-all">
+                        <i data-lucide="plus" class="w-3 h-3"></i>
+                        เพิ่ม
+                    </button>
+                </div>
+                <div id="experienceContainer" class="space-y-4">
+                    <!-- Experiences will be populated here -->
+                </div>
+            </section>
+
+            <!-- Section: ข้อมูลติดต่อ -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="phone" class="w-5 h-5 text-brand-dark"></i>
+                    <h2 class="text-base font-semibold text-brand-dark">ข้อมูลติดต่อ</h2>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">เบอร์โทรศัพท์ *</label>
+                        <input type="tel" id="phone" value="081-234-5678" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="081-XXX-XXXX">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">อีเมล *</label>
+                        <input type="email" id="email" value="somchai.srisuk@email.com" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="email@example.com">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">Line ID</label>
+                        <input type="text" id="lineId" value="somchai_2547" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="Line ID">
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-brand-neutral mb-1 block">Facebook</label>
+                        <input type="text" id="facebook" value="สมชาย ศรีสุข" 
+                               class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                               placeholder="ชื่อ Facebook">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: คำแนะนำตัว -->
+            <section class="bg-white rounded-2xl p-6 border border-brand-silver/50">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="message-circle" class="w-5 h-5 text-brand-dark"></i>
+                    <h2 class="text-base font-semibold text-brand-dark">คำแนะนำตัว</h2>
+                </div>
+                <textarea id="introduction" rows="5" 
+                          class="w-full px-4 py-2.5 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark resize-none"
+                          placeholder="เขียนแนะนำตัวสั้น ๆ เพื่อสมัครงาน...">ผมเป็นนักศึกษา ปวช. สาขาไฟฟ้ากำลัง จากวิทยาลัยเทคนิคลำปาง มีความสนใจและความรู้ความสามารถในงานระบบไฟฟ้า ติดตั้งแผงไฟฟ้า และงานซ่อมบำรุงอุปกรณ์ไฟฟ้า ผมมีความตั้งใจ อดทน และพร้อมเรียนรู้งานใหม่ ๆ เพื่อพัฒนาทักษะวิชาชีพให้ดียิ่งขึ้น</textarea>
+            </section>
+
+            <!-- Save Button -->
+            <button onclick="saveData()" class="w-full py-3.5 rounded-xl bg-brand-dark text-white font-medium text-sm hover:bg-brand-dark/90 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                บันทึกข้อมูล
+            </button>
+        </div>
+
+        <!-- ============ VIEW MODE ============ -->
+        <div id="viewMode" class="hidden fade-in mt-6">
+
+            <!-- Profile Header Card -->
+            <section class="bg-white rounded-3xl overflow-hidden border border-brand-silver/50 profile-shadow print-section">
+                <!-- Decorative top stripe -->
+                <div class="h-2 bg-gradient-to-r from-brand-dark via-blue-600 to-brand-dark"></div>
+                
+                <div class="p-6 pt-5">
+                    <!-- Profile image + name -->
+                    <div class="flex flex-col items-center text-center">
+                        <img id="viewProfileImg" 
+                             src="https://z-cdn-media.chatglm.cn/files/56c0e8a5-e6c4-4141-9efd-9a3b9729f23a.jpg?auth_key=1884860340-e2785d2d89404c209272947d7811a705-0-7d51ed7804ba4e73a0a2415fd0565327" 
+                             alt="รูปโปรไฟล์" 
+                             class="w-32 h-32 rounded-full object-cover border-4 border-brand-silver/30 shadow-lg mb-4">
+                        <h1 id="viewFullName" class="font-playfair text-2xl font-semibold text-brand-dark tracking-tight">สมชาย ศรีสุข</h1>
+                        <p id="viewNickName" class="text-sm text-brand-neutral mt-0.5">(โชค)</p>
+                        <div class="flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-brand-dark/10 text-brand-dark text-xs font-medium">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                            <span id="viewEducationShort">ปวช. สาขาไฟฟ้ากำลัง</span>
+                        </div>
+                    </div>
+
+                    <!-- Contact row -->
+                    <div class="mt-5 grid grid-cols-2 gap-2">
+                        <div class="flex items-center gap-2 p-2.5 rounded-lg bg-brand-cream/80">
+                            <i data-lucide="phone" class="w-4 h-4 text-brand-dark"></i>
+                            <span id="viewPhone" class="text-xs text-brand-dark">081-234-5678</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2.5 rounded-lg bg-brand-cream/80">
+                            <i data-lucide="mail" class="w-4 h-4 text-brand-dark"></i>
+                            <span id="viewEmail" class="text-xs text-brand-dark truncate">somchai@email.com</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2.5 rounded-lg bg-brand-cream/80">
+                            <i data-lucide="message-square" class="w-4 h-4 text-brand-dark"></i>
+                            <span id="viewLine" class="text-xs text-brand-dark">somchai_2547</span>
+                        </div>
+                        <div class="flex items-center gap-2 p-2.5 rounded-lg bg-brand-cream/80">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-brand-dark"></i>
+                            <span id="viewAddressShort" class="text-xs text-brand-dark truncate">ลำปาง</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Introduction -->
+            <section class="mt-4 bg-white rounded-2xl p-5 border border-brand-silver/50 print-section">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="message-circle" class="w-4 h-4 text-brand-dark"></i>
+                    <h2 class="text-sm font-semibold text-brand-dark">คำแนะนำตัว</h2>
+                </div>
+                <p id="viewIntroduction" class="text-sm text-brand-dark/80 leading-relaxed">ผมเป็นนักศึกษา ปวช. สาขาไฟฟ้ากำลัง...</p>
+            </section>
+
+            <!-- Education -->
+            <section class="mt-4 bg-white rounded-2xl p-5 border border-brand-silver/50 print-section">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-dark"></i>
+                    <h2 class="text-sm font-semibold text-brand-dark">การศึกษา</h2>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-start gap-3 p-3 rounded-lg bg-brand-cream/50">
+                        <div class="w-10 h-10 rounded-lg bg-brand-dark/10 flex items-center justify-center mt-0.5">
+                            <i data-lucide="school" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p id="viewSchool" class="text-sm font-medium text-brand-dark">วิทยาลัยเทคนิคลำปาง</p>
+                            <p id="viewMajor" class="text-xs text-brand-neutral">ปวช. สาขาไฟฟ้ากำลัง</p>
+                            <div class="flex items-center gap-3 mt-1">
+                                <span id="viewYearRange" class="text-xs text-brand-neutral">2022 - 2025</span>
+                                <span id="viewGpax" class="text-xs font-medium text-brand-dark">GPAX: 3.45</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skills -->
+            <section class="mt-4 bg-white rounded-2xl p-5 border border-brand-silver/50 print-section">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="wrench" class="w-4 h-4 text-brand-dark"></i>
+                    <h2 class="text-sm font-semibold text-brand-dark">ทักษะและความสามารถ</h2>
+                </div>
+                <div id="viewSkillsContainer" class="space-y-3">
+                    <!-- Skills bars rendered here -->
+                </div>
+            </section>
+
+            <!-- Experience -->
+            <section class="mt-4 bg-white rounded-2xl p-5 border border-brand-silver/50 print-section">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-brand-dark"></i>
+                    <h2 class="text-sm font-semibold text-brand-dark">ประสบการณ์ / โปรเจกต์</h2>
+                </div>
+                <div id="viewExperienceContainer" class="space-y-3">
+                    <!-- Experiences rendered here -->
+                </div>
+            </section>
+
+            <!-- Footer QR/Cta -->
+            <section class="mt-4 bg-brand-dark rounded-2xl p-5 text-white print-section">
+                <div class="text-center">
+                    <p class="text-xs text-white/60 mb-1">พร้อมเริ่มต้นวิชาชีพ</p>
+                    <p class="font-playfair text-lg font-semibold">นักศึกษา ปวช. สาขาไฟฟ้ากำลัง</p>
+                    <div class="flex items-center justify-center gap-4 mt-3">
+                        <a id="viewPhoneLink" href="tel:0812345678" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-white text-xs hover:bg-white/20 transition-all">
+                            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                            <span id="viewPhoneLinkText">081-234-5678</span>
+                        </a>
+                        <a id="viewEmailLink" href="mailto:somchai.srisuk@email.com" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 text-white text-xs hover:bg-white/20 transition-all">
+                            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                            <span>อีเมล</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
 
     </main>
 
-    <!-- สคริปต์เปิด/ปิด Dark Mode -->
+    <!-- Fixed Bottom Action Bar -->
+    <div id="bottomBar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-brand-silver/50 z-30 no-print">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
+            <button onclick="toggleMode()" id="bottomToggleBtn" class="flex-1 py-2.5 rounded-xl bg-brand-dark text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-brand-dark/90 transition-all active:scale-[0.98]">
+                <i data-lucide="eye" class="w-4 h-4" id="bottomModeIcon"></i>
+                <span id="bottomModeText">ดูโปรไฟล์</span>
+            </button>
+            <button onclick="resetData()" class="py-2.5 px-4 rounded-xl border border-brand-silver/50 bg-white text-brand-dark font-medium text-sm flex items-center justify-center gap-2 hover:bg-brand-cream/80 transition-all active:scale-[0.98]">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>รีเซ็ต</span>
+            </button>
+        </div>
+    </div>
+
     <script>
-        const themeToggleBtn = document.getElementById('themeToggle');
-        
-        // เช็กธีมเดิมจากอุปกรณ์
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark');
+        // ========== DATA STATE ==========
+        let currentMode = 'edit'; // 'edit' or 'view'
+        let skills = [
+            { name: 'ติดตั้งแผงไฟฟ้า', level: 85 },
+            { name: 'งานระบบไฟฟ้าภายในอาคาร', level: 80 },
+            { name: 'ซ่อมบำรุงอุปกรณ์ไฟฟ้า', level: 75 },
+            { name: 'อ่านแบบวงจรไฟฟ้า', level: 70 },
+            { name: 'การใช้เครื่องมือช่างไฟฟ้า', level: 90 },
+            { name: 'งาน Safety / มาตรฐาน IEC', level: 60 },
+        ];
+        let experiences = [
+            {
+                title: 'โปรเจกต์ ติดตั้งระบบไฟฟ้าภายในอาคาร',
+                place: 'วิทยาลัยเทคนิคลำปาง',
+                period: 'ม.ค. 2024 - มี.ค. 2024',
+                description: 'ติดตั้งระบบไฟฟ้าภายในอาคารเรียน รวมถึงการวางสายไฟ ติดตั้งแผง MDB และ DB ย่อย ติดตั้งเบรกเกอร์และอุปกรณ์ป้องกัน'
+            },
+            {
+                title: 'ฝึกงาน ภาควิชาชีพ (Co-op)',
+                place: 'บริษัท ไฟฟ้าลำปาง จำกัด',
+                period: 'เม.ย. 2024 - ก.ค. 2024',
+                description: 'ฝึกงานด้านการซ่อมบำรุงระบบไฟฟ้า ตรวจสอบแผงไฟฟ้า วัดค่าการใช้ไฟฟ้า และงานติดตั้งระบบไฟฟ้าในโรงงาน'
+            },
+            {
+                title: 'โปรเจกต์ ระบบ Smart Home ด้วย PLC',
+                place: 'วิทยาลัยเทคนิคลำปาง',
+                period: 'ส.ค. 2024 - ต.ค. 2024',
+                description: 'ออกแบบและติดตั้งระบบควบคุมไฟฟ้าอัตโนมัติในบ้าน ใช้ PLC ควบคุมแสงไฟ พัดลม และระบบรักษาความปลอดภัย'
+            }
+        ];
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderSkills();
+            renderExperiences();
+        });
+
+        // ========== MODE TOGGLE ==========
+        function toggleMode() {
+            if (currentMode === 'edit') {
+                currentMode = 'view';
+                populateViewMode();
+                document.getElementById('editMode').classList.add('hidden');
+                document.getElementById('viewMode').classList.remove('hidden');
+                document.getElementById('viewMode').classList.add('fade-in');
+                
+                // Update buttons
+                updateModeButtons('view');
+                document.getElementById('printBtn').classList.remove('hidden');
+                document.getElementById('printBtn').classList.add('flex');
+                
+                // Re-create icons for view mode
+                setTimeout(() => lucide.createIcons(), 50);
+            } else {
+                currentMode = 'edit';
+                document.getElementById('viewMode').classList.add('hidden');
+                document.getElementById('editMode').classList.remove('hidden');
+                document.getElementById('editMode').classList.add('fade-in');
+                
+                // Update buttons
+                updateModeButtons('edit');
+                document.getElementById('printBtn').classList.add('hidden');
+                document.getElementById('printBtn').classList.remove('flex');
+                
+                setTimeout(() => lucide.createIcons(), 50);
+            }
         }
 
-        themeToggleBtn.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-        });
+        function updateModeButtons(mode) {
+            const icon = mode === 'edit' ? 'eye' : 'edit-3';
+            const text = mode === 'edit' ? 'ดูโปรไฟล์' : 'แก้ไขข้อมูล';
+            
+            // Top nav button
+            document.getElementById('modeIcon').setAttribute('data-lucide', icon);
+            document.getElementById('modeText').textContent = text;
+            
+            // Bottom bar button
+            document.getElementById('bottomModeIcon').setAttribute('data-lucide', icon);
+            document.getElementById('bottomModeText').textContent = text;
+            
+            lucide.createIcons();
+        }
+
+        // ========== POPULATE VIEW MODE ==========
+        function populateViewMode() {
+            const fullName = document.getElementById('fullName').value || 'ชื่อ-นามสกุล';
+            const nickName = document.getElementById('nickName').value;
+            const phone = document.getElementById('phone').value || '-';
+            const email = document.getElementById('email').value || '-';
+            const lineId = document.getElementById('lineId').value || '-';
+            const address = document.getElementById('address').value || '-';
+            const school = document.getElementById('school').value || '-';
+            const edLevel = document.getElementById('educationLevel').value;
+            const major = document.getElementById('major').value || '-';
+            const yearStart = document.getElementById('yearStart').value || '-';
+            const yearEnd = document.getElementById('yearEnd').value || '-';
+            const gpax = document.getElementById('gpax').value || '-';
+            const intro = document.getElementById('introduction').value || '-';
+            const imgUrl = document.getElementById('imgUrlInput').value || document.getElementById('profilePreview').src;
+
+            // Profile image
+            document.getElementById('viewProfileImg').src = imgUrl;
+
+            // Name
+            document.getElementById('viewFullName').textContent = fullName;
+            document.getElementById('viewNickName').textContent = nickName ? `(${nickName})` : '';
+
+            // Education short
+            document.getElementById('viewEducationShort').textContent = `${edLevel} สาขา${major}`;
+
+            // Contact
+            document.getElementById('viewPhone').textContent = phone;
+            document.getElementById('viewEmail').textContent = email;
+            document.getElementById('viewLine').textContent = lineId;
+            
+            // Address short (just province)
+            const addressParts = address.split(' ');
+            const province = addressParts.find(p => p.startsWith('จ.')) || address.slice(-20);
+            document.getElementById('viewAddressShort').textContent = province;
+
+            // Introduction
+            document.getElementById('viewIntroduction').textContent = intro;
+
+            // Education
+            document.getElementById('viewSchool').textContent = school;
+            document.getElementById('viewMajor').textContent = `${edLevel} สาขา${major}`;
+            document.getElementById('viewYearRange').textContent = `${yearStart} - ${yearEnd}`;
+            document.getElementById('viewGpax').textContent = `GPAX: ${gpax}`;
+
+            // Skills
+            renderViewSkills();
+
+            // Experiences
+            renderViewExperiences();
+
+            // Footer links
+            document.getElementById('viewPhoneLink').href = `tel:${phone.replace(/-/g, '')}`;
+            document.getElementById('viewPhoneLinkText').textContent = phone;
+            document.getElementById('viewEmailLink').href = `mailto:${email}`;
+        }
+
+        // ========== SKILLS ==========
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+            skills.forEach((skill, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2';
+                div.innerHTML = `
+                    <input type="text" value="${skill.name}" 
+                           class="flex-1 px-3 py-2 rounded-lg border border-brand-silver/50 bg-white text-sm text-brand-dark"
+                           onchange="updateSkillName(${index}, this.value)"
+                           placeholder="ชื่อทักษะ">
+                    <input type="range" min="0" max="100" value="${skill.level}" 
+                           class="w-20 h-2 accent-brand-dark"
+                           onchange="updateSkillLevel(${index}, this.value)"
+                           oninput="updateSkillLevel(${index}, this.value)">
+                    <span class="text-xs font-medium text-brand-neutral w-8 text-right">${skill.level}%</span>
+                    <button onclick="removeSkill(${index})" class="w-6 h-6 rounded-full bg-red-50 text-red-400 flex items-center justify-center hover:bg-red-100 transition-colors">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        function addSkill() {
+            skills.push({ name: '', level: 50 });
+            renderSkills();
+        }
+
+        function removeSkill(index) {
+            skills.splice(index, 1);
+            renderSkills();
+        }
+
+        function updateSkillName(index, value) {
+            skills[index].name = value;
+        }
+
+        function updateSkillLevel(index, value) {
+            skills[index].level = parseInt(value);
+            // Update the display span
+            const spans = document.getElementById('skillsContainer').querySelectorAll('span');
+            spans[index].textContent = value + '%';
+        }
+
+        function renderViewSkills() {
+            const container = document.getElementById('viewSkillsContainer');
+            container.innerHTML = '';
+            skills.forEach(skill => {
+                if (!skill.name) return;
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-3';
+                div.innerHTML = `
+                    <span class="text-sm text-brand-dark min-w-[140px]">${skill.name}</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-brand-silver/30 overflow-hidden">
+                        <div class="skill-bar-fill h-full rounded-full bg-gradient-to-r from-brand-dark to-blue-700" style="width: ${skill.level}%"></div>
+                    </div>
+                    <span class="text-xs font-medium text-brand-dark w-8 text-right">${skill.level}%</span>
+                `;
+                container.appendChild(div);
+            });
+            // Trigger animation
+            setTimeout(() => {
+                container.querySelectorAll('.skill-bar-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    requestAnimationFrame(() => {
+                        bar.style.width = width;
+                    });
+                });
+            }, 100);
+        }
+
+        // ========== EXPERIENCE ==========
+        function renderExperiences() {
+            const container = document.getElementById('experienceContainer');
+            container.innerHTML = '';
+            experiences.forEach((exp, index) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-lg bg-brand-cream/50 border border-brand-silver/30';
+                div.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <input type="text" value="${exp.title}" 
+                               class="flex-1 px-2 py-1 rounded border border-brand-silver/50 bg-white text-sm font-medium text-brand-dark"
+                               onchange="updateExpTitle(${index}, this.value)"
+                               placeholder="ชื่อโปรเจกต์/ประสบการณ์">
+                        <button onclick="removeExperience(${index})" class="ml-2 w-6 h-6 rounded-full bg-red-50 text-red-400 flex items-center justify-center hover:bg-red-100 transition-colors">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input type="text" value="${exp.place}" 
+                               class="px-2 py-1 rounded border border-brand-silver/50 bg-white text-xs text-brand-dark"
+                               onchange="updateExpPlace(${index}, this.value)"
+                               placeholder="สถานที่">
+                        <input type="text" value="${exp.period}" 
+                               class="px-2 py-1 rounded border border-brand-silver/50 bg-white text-xs text-brand-dark"
+                               onchange="updateExpPeriod(${index}, this.value)"
+                               placeholder="ช่วงเวลา">
+                    </div>
+                    <textarea rows="2" class="w-full px-2 py-1 rounded border border-brand-silver/50 bg-white text-xs text-brand-dark resize-none"
+                              onchange="updateExpDesc(${index}, this.value)"
+                              placeholder="รายละเอียด">${exp.description}</textarea>
+                `;
+                container.appendChild(div);
+            });
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        function addExperience() {
+            experiences.push({ title: '', place: '', period: '', description: '' });
+            renderExperiences();
+        }
+
+        function removeExperience(index) {
+            experiences.splice(index, 1);
+            renderExperiences();
+        }
+
+        function updateExpTitle(index, value) { experiences[index].title = value; }
+        function updateExpPlace(index, value) { experiences[index].place = value; }
+        function updateExpPeriod(index, value) { experiences[index].period = value; }
+        function updateExpDesc(index, value) { experiences[index].description = value; }
+
+        function renderViewExperiences() {
+            const container = document.getElementById('viewExperienceContainer');
+            container.innerHTML = '';
+            experiences.forEach(exp => {
+                if (!exp.title) return;
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-lg bg-brand-cream/50 border border-brand-silver/30';
+                div.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-brand-dark/10 flex items-center justify-center mt-0.5 shrink-0">
+                            <i data-lucide="folder" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-brand-dark">${exp.title}</p>
+                            <p class="text-xs text-brand-neutral">${exp.place} · ${exp.period}</p>
+                            <p class="text-xs text-brand-dark/70 mt-1 leading-relaxed">${exp.description}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            setTimeout(() => lucide.createIcons(), 50);
+        }
+
+        // ========== IMAGE UPLOAD ==========
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profilePreview').src = e.target.result;
+                    document.getElementById('imgUrlInput').value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateImageFromUrl() {
+            const url = document.getElementById('imgUrlInput').value;
+            if (url) {
+                document.getElementById('profilePreview').src = url;
+            }
+        }
+
+        // ========== SAVE & RESET ==========
+        function saveData() {
+            showToast('✅ บันทึกข้อมูลสำเร็จ!', 'success');
+            
+            // Save to localStorage
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                nickName: document.getElementById('nickName').value,
+                age: document.getElementById('age').value,
+                birthDate: document.getElementById('birthDate').value,
+                address: document.getElementById('address').value,
+                school: document.getElementById('school').value,
+                educationLevel: document.getElementById('educationLevel').value,
+                major: document.getElementById('major').value,
+                yearStart: document.getElementById('yearStart').value,
+                yearEnd: document.getElementById('yearEnd').value,
+                gpax: document.getElementById('gpax').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                lineId: document.getElementById('lineId').value,
+                facebook: document.getElementById('facebook').value,
+                introduction: document.getElementById('introduction').value,
+                imgUrl: document.getElementById('imgUrlInput').value,
+                skills: skills,
+                experiences: experiences,
+            };
+            localStorage.setItem('portfolioData', JSON.stringify(data));
+        }
+
+        function resetData() {
+            if (confirm('ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นหรือไม่?')) {
+                localStorage.removeItem('portfolioData');
+                
+                // Reset form fields
+                document.getElementById('fullName').value = 'สมชาย ศรีสุข';
+                document.getElementById('nickName').value = 'โชค';
+                document.getElementById('age').value = '20';
+                document.getElementById('birthDate').value = '2004-05-15';
+                document.getElementById('address').value = '123 ถ.ราชดำเนิน ต.บ้านเหนือ อ.เมือง จ.ลำปาง 52000';
+                document.getElementById('school').value = 'วิทยาลัยเทคนิคลำปาง';
+                document.getElementById('educationLevel').value = 'ปวช.';
+                document.getElementById('major').value = 'ไฟฟ้ากำลัง';
+                document.getElementById('yearStart').value = '2022';
+                document.getElementById('yearEnd').value = '2025';
+                document.getElementById('gpax').value = '3.45';
+                document.getElementById('phone').value = '081-234-5678';
+                document.getElementById('email').value = 'somchai.srisuk@email.com';
+                document.getElementById('lineId').value = 'somchai_2547';
+                document.getElementById('facebook').value = 'สมชาย ศรีสุข';
+                document.getElementById('introduction').value = 'ผมเป็นนักศึกษา ปวช. สาขาไฟฟ้ากำลัง จากวิทยาลัยเทคนิคลำปาง มีความสนใจและความรู้ความสามารถในงานระบบไฟฟ้า ติดตั้งแผงไฟฟ้า และงานซ่อมบำรุงอุปกรณ์ไฟฟ้า ผมมีความตั้งใจ อดทน และพร้อมเรียนรู้งานใหม่ ๆ เพื่อพัฒนาทักษะวิชาชีพให้ดียิ่งขึ้น';
+                document.getElementById('imgUrlInput').value = 'https://z-cdn-media.chatglm.cn/files/56c0e8a5-e6c4-4141-9efd-9a3b9729f23a.jpg?auth_key=1884860340-e2785d2d89404c209272947d7811a705-0-7d51ed7804ba4e73a0a2415fd0565327';
+                document.getElementById('profilePreview').src = 'https://z-cdn-media.chatglm.cn/files/56c0e8a5-e6c4-4141-9efd-9a3b9729f23a.jpg?auth_key=1884860340-e2785d2d89404c209272947d7811a705-0-7d51ed7804ba4e73a0a2415fd0565327';
+                
+                skills = [
+                    { name: 'ติดตั้งแผงไฟฟ้า', level: 85 },
+                    { name: 'งานระบบไฟฟ้าภายในอาคาร', level: 80 },
+                    { name: 'ซ่อมบำรุงอุปกรณ์ไฟฟ้า', level: 75 },
+                    { name: 'อ่านแบบวงจรไฟฟ้า', level: 70 },
+                    { name: 'การใช้เครื่องมือช่างไฟฟ้า', level: 90 },
+                    { name: 'งาน Safety / มาตรฐาน IEC', level: 60 },
+                ];
+                experiences = [
+                    {
+                        title: 'โปรเจกต์ ติดตั้งระบบไฟฟ้าภายในอาคาร',
+                        place: 'วิทยาลัยเทคนิคลำปาง',
+                        period: 'ม.ค. 2024 - มี.ค. 2024',
+                        description: 'ติดตั้งระบบไฟฟ้าภายในอาคารเรียน รวมถึงการวางสายไฟ ติดตั้งแผง MDB และ DB ย่อย ติดตั้งเบรกเกอร์และอุปกรณ์ป้องกัน'
+                    },
+                    {
+                        title: 'ฝึกงาน ภาควิชาชีพ (Co-op)',
+                        place: 'บริษัท ไฟฟ้าลำปาง จำกัด',
+                        period: 'เม.ย. 2024 - ก.ค. 2024',
+                        description: 'ฝึกงานด้านการซ่อมบำรุงระบบไฟฟ้า ตรวจสอบแผงไฟฟ้า วัดค่าการใช้ไฟฟ้า และงานติดตั้งระบบไฟฟ้าในโรงงาน'
+                    },
+                    {
+                        title: 'โปรเจกต์ ระบบ Smart Home ด้วย PLC',
+                        place: 'วิทยาลัยเทคนิคลำปาง',
+                        period: 'ส.ค. 2024 - ต.ค. 2024',
+                        description: 'ออกแบบและติดตั้งระบบควบคุมไฟฟ้าอัตโนมัติในบ้าน ใช้ PLC ควบคุมแสงไฟ พัดลม และระบบรักษาความปลอดภัย'
+                    }
+                ];
+                
+                renderSkills();
+                renderExperiences();
+                showToast('🔄 รีเซ็ตข้อมูลสำเร็จ', 'info');
+            }
+        }
+
+        // ========== PRINT ==========
+        function printProfile() {
+            populateViewMode();
+            setTimeout(() => window.print(), 300);
+        }
+
+        // ========== TOAST NOTIFICATION ==========
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-brand-dark' : type === 'info' ? 'bg-blue-600' : 'bg-red-500';
+            toast.className = `toast px-4 py-2.5 rounded-xl ${bgColor} text-white text-sm font-medium shadow-lg flex items-center gap-2`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // ========== LOAD FROM LOCAL STORAGE ==========
+        function loadSavedData() {
+            const saved = localStorage.getItem('portfolioData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('fullName').value = data.fullName || '';
+                document.getElementById('nickName').value = data.nickName || '';
+                document.getElementById('age').value = data.age || '';
+                document.getElementById('birthDate').value = data.birthDate || '';
+                document.getElementById('address').value = data.address || '';
+                document.getElementById('school').value = data.school || '';
+                document.getElementById('educationLevel').value = data.educationLevel || 'ปวช.';
+                document.getElementById('major').value = data.major || '';
+                document.getElementById('yearStart').value = data.yearStart || '';
+                document.getElementById('yearEnd').value = data.yearEnd || '';
+                document.getElementById('gpax').value = data.gpax || '';
+                document.getElementById('phone').value = data.phone || '';
+                document.getElementById('email').value = data.email || '';
+                document.getElementById('lineId').value = data.lineId || '';
+                document.getElementById('facebook').value = data.facebook || '';
+                document.getElementById('introduction').value = data.introduction || '';
+                
+                if (data.imgUrl) {
+                    document.getElementById('imgUrlInput').value = data.imgUrl;
+                    document.getElementById('profilePreview').src = data.imgUrl;
+                }
+                
+                if (data.skills) skills = data.skills;
+                if (data.experiences) experiences = data.experiences;
+                
+                renderSkills();
+                renderExperiences();
+            }
+        }
+
+        // Load saved data on start
+        loadSavedData();
     </script>
 </body>
 </html>
